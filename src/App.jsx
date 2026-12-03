@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect } from 'react';
+import { Component, Suspense, lazy, useEffect, useState } from 'react';
 import { useRoute, navigate } from './lib/hooks.js';
 import { trackPage } from './lib/analytics.js';
 import { Feedback, openFeedback } from './components/Feedback.jsx';
@@ -11,6 +11,7 @@ import { Home } from './components/Home.jsx';
 import { JellyLogo } from './components/JellyLogo.jsx';
 import { Avatar } from './components/Avatar.jsx';
 import { InstallLink, OfflineNotice } from './components/Install.jsx';
+import { TabBar } from './components/TabBar.jsx';
 import { useAccount, resumeIfSignedIn } from './lib/account.js';
 import { accountsEnabled } from './lib/firebase.js';
 
@@ -121,18 +122,33 @@ function Header({ route }) {
     requestAnimationFrame(() => document.getElementById('who')?.scrollIntoView({ block: 'start' }));
   };
 
+  // On phones the header sticks to the top and turns solid once the page scrolls.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
+  // Links marked "tab-dup" are in the phone tab bar, so phones hide them here.
   return (
-    <header className={`site-header${onTest ? ' quiet' : ''}`}>
+    <header className={`site-header${onTest ? ' quiet' : ''}${scrolled ? ' scrolled' : ''}`}>
       <a href="#/" className="brand" aria-label="Skilly home"><JellyLogo small /></a>
       <nav aria-label="Main">
         <ul role="list">
-          {!onTest && <li><a className="nav-link" href="#/paths"><span className="nav-long">Career </span>paths</a></li>}
-          {!onTest && <li className="nav-hide-sm"><a className={`nav-link${route === 'code' ? ' on' : ''}`} href="#/code">Code</a></li>}
-          <li><button type="button" className="nav-link" onClick={changePath}><span className="nav-long">Change path</span><span className="nav-short" aria-hidden="true">Switch</span></button></li>
-           {lastReport && !onTest && <li className="nav-hide-sm"><a className="nav-link" href={`#/report/${lastReport.id}`}>Last report</a></li>}
-          {hasPlan && !onTest && <li><a className="nav-link" href="#/plan"><span className="nav-long">My </span>roadmap</a></li>}
+          {!onTest && <li className="tab-dup"><a className={`nav-link${route === 'paths' ? ' on' : ''}`} href="#/paths"><span className="nav-long">Career </span>paths</a></li>}
+          {!onTest && <li className="nav-hide-sm tab-dup"><a className={`nav-link${route === 'code' ? ' on' : ''}`} href="#/code">Code</a></li>}
+          <li>
+            <button type="button" className="nav-link switch-link" onClick={changePath} aria-label="Change path">
+              <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" /></svg>
+              <span className="nav-long">Change path</span>
+            </button>
+          </li>
+          {lastReport && !onTest && <li className="nav-hide-sm"><a className="nav-link" href={`#/report/${lastReport.id}`}>Last report</a></li>}
+          {hasPlan && !onTest && <li><a className={`nav-link plan-link${route === 'plan' ? ' on' : ''}`} href="#/plan"><span className="nav-long">My </span>roadmap</a></li>}
           {accountsEnabled && !onTest && (
-            <li>
+            <li className="tab-dup">
               <a className={`nav-link account-link${route === 'account' ? ' on' : ''}`} href="#/account" aria-label={signedIn ? `Your account (${acct.user.name || 'profile'})` : 'Sign in'}>
                 <Avatar user={signedIn ? acct.user : null} size={30} />
                 {!signedIn && <span className="nav-long">Sign in</span>}
@@ -177,6 +193,7 @@ function Routes() {
       <OfflineNotice />
       <Footer quiet={page === 'test'} />
       <Feedback hidden={page === 'test'} />
+      <TabBar route={page} hidden={page === 'test'} />
     </div>
   );
 }

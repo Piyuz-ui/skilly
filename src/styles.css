@@ -947,3 +947,136 @@ img, video, canvas { max-width: 100%; }
 .install-card p { margin: 0; min-width: 0; flex: 1 1 240px; }
 .install-card .row { gap: 8px; flex-wrap: nowrap; }
 .offline-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 60; padding: 8px 14px; border-radius: 99px; background: #241729; border: 1px solid var(--line); color: var(--text); font-size: 0.85rem; box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+
+/* ── Phone app shell ─────────────────────────────────────────────────────
+   On phones (and the phone app) Skilly behaves like a native app: a tab bar
+   along the bottom, a compact header that sticks to the top, press feedback
+   on touch, and a short slide when pages change. <html data-platform> picks
+   iOS- or Android-style details (set in main.jsx). ─────────────────────── */
+.tabbar { display: none; }
+.nav-icon { width: 20px; height: 20px; flex: none; }
+.switch-link { display: inline-flex; align-items: center; gap: 6px; }
+.nav-link.on { background: rgba(205, 185, 236, 0.14); }
+html { -webkit-tap-highlight-color: transparent; }
+
+@media (max-width: 720px) {
+  :root { --tabbar-h: 58px; }
+  [data-platform='android'] { --tabbar-h: 68px; }
+
+  /* Header: compact, sticky, glass once scrolled. */
+  .site-header {
+    position: sticky; top: 0; z-index: 30;
+    padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 10px;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    border-bottom: 1px solid transparent;
+  }
+  .site-header.scrolled {
+    background: rgba(12, 8, 16, 0.92);
+    -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  .site-header .tab-dup { display: none; }
+  .site-header .switch-link .nav-long { display: none; }
+  .site-header .switch-link { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.07); border: 1px solid var(--line); }
+  .site-header .plan-link { background: rgba(205, 185, 236, 0.12); border: 1px solid rgba(205, 185, 236, 0.28); margin-right: 8px; }
+  .site-header nav ul { align-items: center; }
+
+  /* Tab bar. */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+    background: rgba(13, 9, 17, 0.82);
+    -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    -webkit-user-select: none; user-select: none;
+    animation: tabbar-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+  .tab {
+    position: relative; display: grid; justify-items: center; align-content: center; gap: 3px;
+    min-height: 48px; color: #9d90ab; text-decoration: none;
+    font: 600 10.5px/1.1 var(--font); letter-spacing: 0.01em;
+    transition: color 0.2s ease;
+  }
+  .tab:hover { color: #d9cfe4; }
+  .tab.on { color: var(--lavender); }
+  .tab-pill { position: relative; display: grid; place-items: center; width: 56px; height: 30px; border-radius: 999px; transition: background-color 0.25s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .tab-icon { width: 25px; height: 25px; }
+  .tab .avatar { transition: box-shadow 0.2s; }
+  .tab.on .avatar { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--lavender); }
+  .tab.on .tab-icon { stroke-width: 2.3; }
+  .tab:active .tab-pill { transform: scale(0.88); }
+  .tab-badge {
+    position: absolute; top: -3px; left: 34px; min-width: 18px; height: 18px; padding: 0 5px;
+    display: grid; place-items: center; border-radius: 999px;
+    background: var(--pink); color: #23070f; font: 700 10.5px/1 var(--font);
+    box-shadow: 0 0 0 2px rgba(13, 9, 17, 0.95);
+  }
+  .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Android: Material-style pill behind the active icon, larger labels. */
+  [data-platform='android'] .tabbar { padding-top: 10px; background: rgba(20, 14, 25, 0.94); border-top: 0; }
+  [data-platform='android'] .tab { gap: 5px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+  [data-platform='android'] .tab-pill { width: 62px; height: 32px; }
+  [data-platform='android'] .tab.on .tab-pill { background: rgba(205, 185, 236, 0.2); }
+  [data-platform='android'] .tab.on { color: #f1e9fb; }
+  [data-platform='android'] .tab.on .avatar { box-shadow: none; }
+  /* Elsewhere (iOS and desktop browsers at phone width): a soft glow on the active icon. */
+  html:not([data-platform='android']) .tab.on .tab-pill { background: radial-gradient(closest-side, rgba(205, 185, 236, 0.18), transparent); }
+
+  /* Room for the tab bar. */
+  .app:has(.tabbar) { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  .app:has(.tabbar) .site-footer { padding-bottom: 24px; }
+  .app:has(.tabbar) .offline-pill { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+  /* The keyboard needs the room while typing. */
+  .app:has(:is(input:not([type=radio], [type=checkbox], [type=range]), textarea, [contenteditable='true']):focus) .tabbar { display: none; }
+
+  /* Installed app: the tab bar replaces the website footer. */
+  .is-app .site-footer { display: none; }
+
+  /* Pages slide in like app screens. */
+  .page { animation: page-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+  /* Bigger, friendlier touch controls. */
+  .btn { min-height: 48px; border-radius: 14px; }
+  .btn.sm { min-height: 44px; }
+  .panel { border-radius: 22px; }
+  input:not([type=radio], [type=checkbox], [type=range]), select, textarea { font-size: 16px; }
+  .page-head h1 { font-size: 1.75rem; }
+}
+
+@media (max-width: 720px) and (pointer: coarse) {
+  .btn, .card, .path-card, .lp-card, .option, .res-link, .task, .tab, .nav-link { -webkit-user-select: none; user-select: none; }
+  .btn:active:not(:disabled), .card:active, .path-card:active, .lp-card:active, .res-link:active { transform: scale(0.97); transition: transform 0.08s ease; }
+  .option:active { transform: scale(0.985); }
+}
+
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes tabbar-in { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .page, .tabbar { animation: none !important; }
+  .tab-pill { transition: none; }
+}
+
+/* "More" list on the Me page (phones only), styled like a settings screen. */
+.phone-only { display: none; }
+@media (max-width: 720px) {
+  .phone-only { display: block; }
+  .more-list { margin-top: 8px; }
+  .more-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-weight: 600; margin: 18px 4px 8px; }
+  .more-list ul { list-style: none; margin: 0 0 16px; padding: 0; border-radius: 18px; overflow: hidden; }
+  .more-list li + li { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+  .more-row {
+    display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 12px; width: 100%;
+    min-height: 52px; padding: 0 16px; background: none; border: 0; text-align: left; cursor: pointer;
+    color: var(--text); text-decoration: none; font: 600 0.98rem var(--font);
+  }
+  .more-row:active { background: rgba(255, 255, 255, 0.06); }
+  .more-ico { font-size: 1.15rem; text-align: center; }
+  .more-chev { color: var(--muted); font-size: 1.4rem; line-height: 1; }
+  .more-note { padding: 0 6px; }
+  [data-platform='android'] .more-list ul { border-radius: 24px; }
+  [data-platform='android'] .more-row { min-height: 56px; }
+  /* Feedback lives in the Me tab on phones, so no floating button over the content. */
+  .app:has(.tabbar) .fb-fab { display: none; }
+}

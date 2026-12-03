@@ -38,3 +38,25 @@ export function openLinksInBrowser() {
     import('@tauri-apps/plugin-opener').then(({ openUrl }) => openUrl(href)).catch(() => {});
   }, true);
 }
+
+// Which phone or computer this is, so the phone layout can follow each
+// system's own look (iOS tab bar vs Android's Material navigation bar).
+export function detectPlatform() {
+  if (typeof navigator === 'undefined') return 'other';
+  const ua = navigator.userAgent;
+  if (/Android/.test(ua)) return 'android';
+  if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios'; // iPads report as Macs
+  return 'other';
+}
+
+// Opened as an app: the Skilly app, or the website installed to the home screen.
+export const isAppLike = () => IN_APP || (typeof window !== 'undefined'
+  && /[?&]app\b/.test(window.location.search)) || (typeof window !== 'undefined'
+  && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true));
+
+// Marks <html> so CSS can tell the platform and app mode apart.
+export function markPlatform() {
+  const d = document.documentElement;
+  d.dataset.platform = detectPlatform();
+  if (isAppLike()) d.classList.add('is-app'); // index.html may already have set it
+}

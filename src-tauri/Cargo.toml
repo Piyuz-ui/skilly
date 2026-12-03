@@ -1,6 +1,6 @@
 [package]
 name = "skilly"
-version = "0.1.0"
+version = "0.2.0"
 description = "Skilly: honest skill tests, weekly roadmaps, coding practice and career paths"
 authors = ["Skilly"]
 license = ""
